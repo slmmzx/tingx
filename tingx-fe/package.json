@@ -1,0 +1,10 @@
+{
+  "name": "tingx-fe",
+  "private": true,
+  "scripts": {
+    "tw": "tailwindcss -i ./input.css -o ./style.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.0"
+  }
+}
