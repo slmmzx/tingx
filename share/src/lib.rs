@@ -73,7 +73,8 @@ mod server {
 
     impl IntoResponse for ApiError {
         fn into_response(self) -> response::Response {
-            let r = ApiResult::with_data(format!("{}", self.1));
+            let mut r = ApiResult::with_data(format!("{}", self.1));
+            r.code = 1;
             (self.0, Json(r)).into_response()
         }
     }
@@ -86,4 +87,17 @@ pub use server::ApiError;
 pub struct TingxWord {
     pub word: String,
     pub pinyin: String
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct CreateTingx {
+    pub text: String,
+    pub name: String
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct GetTingx {
+    pub id: String,
+    pub name: String,
+    pub words: Vec<TingxWord>
 }
