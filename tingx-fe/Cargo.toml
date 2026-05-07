@@ -8,7 +8,7 @@ leptos = { version = "0.7", features = ["csr"] }
 leptos_router = "0.7"
 share = { path = "../share", default-features = false }
 wasm-bindgen = "0.2"
-web-sys = { version = "0.3", features = ["Window", "Blob", "Url", "HtmlAudioElement", "Response", "Request", "RequestInit", "Headers", "Clipboard", "Navigator", "HtmlInputElement"] }
+web-sys = { version = "0.3", features = ["Window", "Blob", "Url", "HtmlAudioElement", "Response", "Request", "RequestInit", "Headers", "Clipboard", "Navigator", "HtmlInputElement", "FileReader", "FileList", "File", "Document", "Element", "console"] }
 js-sys = "0.3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

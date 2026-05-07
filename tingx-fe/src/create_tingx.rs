@@ -1,19 +1,28 @@
 use leptos::either::Either;
 use leptos::prelude::*;
+use wasm_bindgen::prelude::*;
 use wasm_bindgen::JsCast;
 use web_sys::window;
 
 use crate::api::GetTingx;
+
+#[wasm_bindgen]
+extern "C" {
+    #[wasm_bindgen(js_name = ocrImage)]
+    async fn ocr_image(base64: &str) -> JsValue;
+}
 
 #[component]
 pub fn CreateTingx() -> impl IntoView {
     let (name, set_name) = signal(String::new());
     let (text, set_text) = signal(String::new());
     let (submitting, set_submitting) = signal(false);
+    let (ocr_loading, set_ocr_loading) = signal(false);
     let (message, set_message) = signal(String::new());
     let success_msg: RwSignal<Option<String>> = RwSignal::new(None);
     let share_url: RwSignal<Option<String>> = RwSignal::new(None);
     let tingx_list: RwSignal<Option<Vec<GetTingx>>> = RwSignal::new(None);
+    let ocr_onload = std::rc::Rc::new(std::cell::RefCell::new(None::<Closure<dyn FnMut()>>));
 
     {
         let tl = tingx_list.clone();
@@ -130,10 +139,77 @@ pub fn CreateTingx() -> impl IntoView {
                             <label class="block text-slate-500 text-xs tracking-[0.2em] uppercase mb-3 font-light">"文本"</label>
                             <textarea
                                 placeholder="输入中文文本..."
-                                prop:value={text.get()}
                                 on:input=move |ev| set_text.set(event_target_value(&ev))
                                 class="w-full bg-transparent border-b border-blue-200/60 pb-3 text-slate-800 text-base placeholder-slate-400 focus:outline-none focus:border-blue-400 transition-colors duration-300 min-h-[120px] resize-none leading-relaxed font-['Noto_Serif_SC','STSong',serif]"
-                            ></textarea>
+                            >{move || text.get()}</textarea>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button
+                                type="button"
+                                 on:click=move |_| {
+                                        let el = web_sys::window()
+                                            .and_then(|w| w.document())
+                                            .and_then(|d| d.query_selector(".ocr-input").ok())
+                                            .flatten()
+                                            .map(|el| el.unchecked_into::<web_sys::HtmlInputElement>());
+                                        if let Some(input) = el {
+                                            input.click();
+                                        }
+                                    }
+                                disabled=move || ocr_loading.get()
+                                class="px-4 py-2 rounded-md bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-500 hover:text-slate-600 text-sm transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed tracking-wide"
+                            >
+                                {move || if ocr_loading.get() { "识别中..." } else { "📷 OCR" }}
+                            </button>
+                            <input type="file" accept="image/*"
+                                   class="ocr-input hidden"
+                                   style="display:none"
+                                   on:change=move |ev| {
+                                        if let Some(target) = ev.target() {
+                                            let inp = target.unchecked_into::<web_sys::HtmlInputElement>();
+                                            if let Some(files) = inp.files() {
+                                                if let Some(file) = files.item(0) {
+                                                     set_ocr_loading.set(true);
+                                                     let set_ld = set_ocr_loading;
+                                                    let reset_inp = inp.clone();
+                                                    let stored = ocr_onload.clone();
+                                                    *stored.borrow_mut() = None;
+                                                    let reader = web_sys::FileReader::new().unwrap();
+                                                    let r = reader.clone();
+                                                    let cb = Closure::wrap(Box::new(move || {
+                                                         if let Ok(v) = r.result() {
+                                                             if let Some(url) = v.as_string() {
+                                                                 leptos::task::spawn_local(async move {
+                                                                     let out = ocr_image(&url).await;
+                                                                     if let Some(txt) = out.as_string() {
+                                                                         if !txt.is_empty() {
+                                                                             if let Some(doc) = web_sys::window().and_then(|w| w.document()) {
+                                                                                 if let Ok(Some(el)) = doc.query_selector("textarea") {
+                                                                                     let ta = el.unchecked_into::<web_sys::HtmlTextAreaElement>();
+                                                                                     let cur = ta.value();
+                                                                                     if cur.is_empty() {
+                                                                                         ta.set_value(&txt);
+                                                                                     } else {
+                                                                                         ta.set_value(&format!("{}\n{}", cur, txt));
+                                                                                     }
+                                                                                 }
+                                                                             }
+                                                                         }
+                                                                     }
+                                                                     set_ld.set(false);
+                                                                 });
+                                                             }
+                                                         }
+                                                         let _ = reset_inp.set_value("");
+                                                     }) as Box<dyn FnMut()>);
+                                                    reader.set_onload(Some(cb.as_ref().unchecked_ref()));
+                                                    *stored.borrow_mut() = Some(cb);
+                                                    let _ = reader.read_as_data_url(file.unchecked_ref::<web_sys::Blob>());
+                                                }
+                                            }
+                                        }
+                                   }
+                             />
                         </div>
                         <div class="flex gap-4 pt-2">
                             <button

@@ -2,8 +2,8 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::JsFuture;
 use web_sys::window;
 
-const BASE_URL: &str = "http://localhost:3000";
-
+// const BASE_URL: &str = "http://localhost:3000";
+const BASE_URL: &str = "https://dm-h31.tail2acae2.ts.net";
 pub use share::ApiResult as ApiResponse;
 pub use share::TingxWord as WordCard;
 pub use share::GetTingx;

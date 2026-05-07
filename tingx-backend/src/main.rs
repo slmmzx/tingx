@@ -24,7 +24,7 @@ async fn main() -> Result<()> {
         fs::create_dir(&state.tingx_dir.as_ref()).await?
     }
     
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:9998").await.unwrap();
     log::info!("app init process completed");
     axum::serve(listener, api::route(state))
         .with_graceful_shutdown(shutdown_signal())

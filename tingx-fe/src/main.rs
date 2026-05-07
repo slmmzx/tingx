@@ -177,7 +177,7 @@ fn Tingx() -> impl IntoView {
             let id = win
                 .set_interval_with_callback_and_timeout_and_arguments_0(
                     cb.as_ref().unchecked_ref(),
-                    4000,
+                    10000,
                 )
                 .unwrap();
             cb.forget();
@@ -336,7 +336,7 @@ fn Tingx() -> impl IntoView {
                                                                 </div>
                                                                 <div class="flex items-center justify-center gap-3 flex-wrap">
                                                                     {chars.iter().map(|ch| {
-                                                                        view! { <div class="tian-cell">{ch.to_string()}</div> }
+                                                                        view! { <div class="tian-cell"></div> }
                                                                     }).collect::<Vec<_>>()}
                                                                 </div>
                                                             </div>

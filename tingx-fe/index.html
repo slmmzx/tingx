@@ -6,5 +6,17 @@
     <link data-trunk rel="css" href="style.css"/>
     <title>Tingx</title>
 </head>
-<body class="m-0 p-0"></body>
+<body class="m-0 p-0">
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+  window.ocrImage = async function(base64Image) {
+    try {
+      const result = await Tesseract.recognize(base64Image, 'chi_sim+eng');
+      return result.data.text;
+    } catch(e) {
+      return Promise.reject(e.message);
+    }
+  };
+</script>
+</body>
 </html>
