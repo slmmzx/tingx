@@ -176,22 +176,3 @@ impl TTS for MiniMaxTTS {
         .boxed()
     }
 }
-
-mod test {
-    use tokio::{fs, io::{self, AsyncWriteExt}};
-
-use crate::tts::{MiniMaxTTS, TTS};
-
-    #[test]
-    pub fn test_minmax_tts() {
-        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
-        let tts = MiniMaxTTS::new("sk-api-a3yXJlnizbT_DpQSZhXz0OF9l4sv_345dHikih2YnRoJczdE9ZIf15lpRqEU7ORRq6aX54q2x4GjhIRg7sNM7YAfUSxynGGZ20SgHq86Hf3jK5knqpfN2uI", "speech-2.8-turbo");
-        rt.block_on(async move {
-            let r = tts.generate("王八").await.unwrap();
-            println!("--- {}",&r);
-            let audio_bytes = hex::decode(r).unwrap();
-            let mut f = fs::File::create("t.mp3").await.unwrap();
-            f.write_all(&audio_bytes).await.unwrap();
-        })
-    }
-}

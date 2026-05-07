@@ -14,9 +14,10 @@ async fn main() -> Result<()> {
     env_logger::init();
 
     let minimax_key = std::env::var("MINIMAX_KEY").expect("MINIMAX_KEY must set");
+    let data_dir = std::env::var("DATA_DIR").expect("DATA_DIR must set");
     let state = AppState {
         tts: MiniMaxTTS::new(minimax_key, "speech-2.8-turbo"),
-        tingx_dir: "./tingxie".into()
+        tingx_dir: data_dir.into()
     };
 
     if !(fs::try_exists(&state.tingx_dir.as_ref()).await?) {
